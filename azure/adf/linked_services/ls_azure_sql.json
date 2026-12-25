@@ -1,0 +1,17 @@
+{
+  "name": "ls_azure_sql",
+  "properties": {
+    "description": "Azure SQL Database. The connection string is read from Key Vault at runtime - never hard-code it here.",
+    "type": "AzureSqlDatabase",
+    "typeProperties": {
+      "connectionString": {
+        "type": "AzureKeyVaultSecret",
+        "store": {
+          "referenceName": "ls_key_vault",
+          "type": "LinkedServiceReference"
+        },
+        "secretName": "azure-sql-connection-string"
+      }
+    }
+  }
+}

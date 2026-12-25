@@ -1,0 +1,21 @@
+{
+  "name": "ds_adls_bronze_orders_csv",
+  "properties": {
+    "type": "DelimitedText",
+    "linkedServiceName": {
+      "referenceName": "ls_adls_gen2",
+      "type": "LinkedServiceReference"
+    },
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "bronze",
+        "folderPath": "food-orders",
+        "fileName": "orders.csv"
+      },
+      "columnDelimiter": ",",
+      "firstRowAsHeader": true,
+      "encodingName": "UTF-8"
+    }
+  }
+}

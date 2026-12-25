@@ -1,0 +1,33 @@
+{
+  "name": "df_clean_orders",
+  "properties": {
+    "description": "Mapping Data Flow: applies the same data-quality rules as src/transform.py, routes bad rows to quarantine with a reason, dedupes by order_id, writes clean rows to silver. Attach BronzeOrders to ds_adls_bronze_orders_csv, SilverOrders to ds_adls_silver_orders_csv and QuarantineOrders to a quarantine-container dataset when importing.",
+    "type": "MappingDataFlow",
+    "typeProperties": {
+      "scriptLines": [
+        "source(output(",
+        "    order_id as string, customer_id as string, restaurant_id as string,",
+        "    item_name as string, quantity as integer, unit_price as double,",
+        "    delivery_fee as double, discount as double, total_amount as double,",
+        "    status as string, payment_method as string, order_date as string, order_hour as integer",
+        "  ), allowSchemaDrift: true, validateSchema: false) ~> BronzeOrders",
+        "BronzeOrders derive(",
+        "    quarantine_reason = case(",
+        "      isNull(customer_id) || customer_id == '', 'missing_customer_id',",
+        "      !(status in ['DELIVERED','CANCELLED','REFUNDED']), 'invalid_status',",
+        "      total_amount < 0, 'negative_amount',",
+        "      abs((quantity * unit_price + delivery_fee - discount) - total_amount) > 1.0, 'amount_mismatch',",
+        "      isNull(toDate(order_date, 'yyyy-MM-dd')), 'invalid_order_date',",
+        "      ''",
+        "    )",
+        "  ) ~> WithReason",
+        "WithReason split(isNull(quarantine_reason) || quarantine_reason == '', disjoint: true) ~> CleanRows@(Clean, Quarantine)",
+        "Clean aggregate(groupBy(order_id), each(match(true()), $$ = first($$))) ~> DedupeClean",
+        "DedupeClean sink(allowSchemaDrift: true, validateSchema: false,",
+        "  partitionBy('hash', 1)) ~> SilverOrders",
+        "Quarantine sink(allowSchemaDrift: true, validateSchema: false,",
+        "  partitionBy('hash', 1)) ~> QuarantineOrders"
+      ]
+    }
+  }
+}

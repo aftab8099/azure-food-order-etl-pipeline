@@ -1,0 +1,45 @@
+// Azure Food Order ETL - Power BI DAX measures
+// Model: fact_orders joined to dim_date, dim_customer, dim_restaurant.
+// Create these measures on the fact_orders table after connecting Power BI
+// to Azure SQL Database (or to the local gold CSVs for a quick demo).
+// NOTE: no .pbix file is included in this repo - build it from
+// DASHBOARD_SPEC.md so you can explain every visual in an interview.
+
+Total Orders =
+COUNTROWS ( fact_orders )
+
+Delivered Orders =
+CALCULATE ( [Total Orders], fact_orders[status] = "DELIVERED" )
+
+Total Revenue =
+CALCULATE ( SUM ( fact_orders[total_amount] ), fact_orders[status] = "DELIVERED" )
+
+Avg Order Value =
+DIVIDE ( [Total Revenue], [Delivered Orders], 0 )
+
+Cancelled Orders =
+CALCULATE ( [Total Orders], fact_orders[status] = "CANCELLED" )
+
+Cancellation Rate % =
+DIVIDE ( [Cancelled Orders], [Total Orders], 0 )
+
+Refunded Orders =
+CALCULATE ( [Total Orders], fact_orders[status] = "REFUNDED" )
+
+Total Discount Given =
+CALCULATE ( SUM ( fact_orders[discount] ), fact_orders[status] = "DELIVERED" )
+
+Delivery Fee Collected =
+CALCULATE ( SUM ( fact_orders[delivery_fee] ), fact_orders[status] = "DELIVERED" )
+
+Revenue Previous Month =
+CALCULATE ( [Total Revenue], DATEADD ( dim_date[full_date], -1, MONTH ) )
+
+Revenue MoM Growth % =
+DIVIDE ( [Total Revenue] - [Revenue Previous Month], [Revenue Previous Month], 0 )
+
+Active Customers =
+DISTINCTCOUNT ( fact_orders[customer_id] )
+
+Orders per Customer =
+DIVIDE ( [Total Orders], [Active Customers], 0 )

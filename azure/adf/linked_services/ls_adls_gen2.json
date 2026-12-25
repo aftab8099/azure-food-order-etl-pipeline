@@ -1,0 +1,10 @@
+{
+  "name": "ls_adls_gen2",
+  "properties": {
+    "description": "ADLS Gen2 via Data Factory managed identity. Grant the factory identity 'Storage Blob Data Contributor' on the storage account. No keys in this file.",
+    "type": "AzureBlobFS",
+    "typeProperties": {
+      "url": "https://<STORAGE_ACCOUNT_NAME>.dfs.core.windows.net/"
+    }
+  }
+}
